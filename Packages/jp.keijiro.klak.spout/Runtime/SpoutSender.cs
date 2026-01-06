@@ -1,4 +1,5 @@
 using UnityEngine;
+using UnityEngine.Experimental.Rendering;
 using UnityEngine.Rendering;
 
 namespace Klak.Spout {
@@ -121,6 +122,13 @@ public sealed partial class SpoutSender : MonoBehaviour
             PrepareCameraCapture(_sourceCamera);
             if (_sourceCamera == null) return;
             PrepareBuffer(_sourceCamera.pixelWidth, _sourceCamera.pixelHeight);
+        }
+
+        if (_captureMethod == CaptureMethod.Render)
+        {
+            if (_sourceTexture == null) return;
+            _buffer = _sourceTexture as RenderTexture;
+            if (_buffer == null) return;
         }
 
         // Sender lazy initialization

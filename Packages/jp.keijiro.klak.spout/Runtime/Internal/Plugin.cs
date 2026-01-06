@@ -21,7 +21,7 @@ static class Plugin
     public static extern IntPtr GetRenderEventCallback();
 
     [DllImport("KlakSpout")]
-    public static extern IntPtr CreateSender(string name, int width, int height);
+    public static extern IntPtr CreateSender(string name, int width, int height, Format format);
 
     [DllImport("KlakSpout")]
     public static extern IntPtr CreateReceiver(string name);

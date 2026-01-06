@@ -63,9 +63,9 @@ extern "C" UnityRenderingEventAndData UNITY_INTERFACE_EXPORT
 }
 
 extern "C" Sender UNITY_INTERFACE_EXPORT *
-  CreateSender(const char* name, int width, int height)
+  CreateSender(const char* name, int width, int height, Format format)
 {
-    return new Sender(name, width, height);
+    return new Sender(name, width, height, format);
 }
 
 extern "C" Receiver UNITY_INTERFACE_EXPORT *

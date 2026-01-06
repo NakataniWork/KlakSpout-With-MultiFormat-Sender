@@ -2,6 +2,7 @@
 
 #include "Common.h"
 #include "System.h"
+#include "Format.h"
 
 namespace KlakSpout {
 
@@ -10,8 +11,8 @@ class Sender final
 {
 public:
 
-    Sender(const char* name, int width, int height)
-      : _name(name), _width(width), _height(height) {}
+    Sender(const char* name, int width, int height, Format format)
+      : _name(name), _width(width), _height(height), _format(format) {}
 
     ~Sender()
     {
@@ -49,13 +50,14 @@ private:
 
     std::string _name;
     int _width, _height;
+    Format _format;
     WRL::ComPtr<ID3D11Texture2D> _texture;
 
     void initialize()
     {
         // Make a Spout-compatible texture description.
         D3D11_TEXTURE2D_DESC desc = {};
-        desc.Format = DXGI_FORMAT_R8G8B8A8_UNORM;
+        desc.Format = FromFormat(_format);
         desc.Width = _width;
         desc.Height = _height;
         desc.MipLevels = 1;

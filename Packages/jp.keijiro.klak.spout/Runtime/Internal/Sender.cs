@@ -21,7 +21,7 @@ sealed class Sender : System.IDisposable
     public Sender(string target, Texture texture)
     {
         // Plugin object allocation
-        _plugin = Plugin.CreateSender(target, texture.width, texture.height);
+        _plugin = Plugin.CreateSender(target, texture.width, texture.height, FormatUtil.FromGraphicsFormat(texture.graphicsFormat));
         if (_plugin == IntPtr.Zero) return;
 
         // Event kicker (heap block for interop communication)

@@ -3,7 +3,7 @@ using UnityEngine;
 namespace Klak.Spout {
 
 // Sender capture methods
-public enum CaptureMethod { GameView, Camera, Texture }
+public enum CaptureMethod { GameView, Camera, Texture, Render }
 
 //
 // Spout sender class (properties)
