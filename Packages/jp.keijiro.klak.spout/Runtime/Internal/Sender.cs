@@ -1,4 +1,5 @@
 using UnityEngine;
+using UnityEngine.Experimental.Rendering;
 using System.Runtime.InteropServices;
 using IntPtr = System.IntPtr;
 
@@ -14,14 +15,23 @@ sealed class Sender : System.IDisposable
     IntPtr _plugin;
     EventKicker _event;
 
+    // The shared texture on the plugin side is fixed to these at creation.
+    int _width;
+    int _height;
+    GraphicsFormat _format;
+
     #endregion
 
     #region Object lifecycle
 
     public Sender(string target, Texture texture)
     {
+        _width = texture.width;
+        _height = texture.height;
+        _format = texture.graphicsFormat;
+
         // Plugin object allocation
-        _plugin = Plugin.CreateSender(target, texture.width, texture.height, FormatUtil.FromGraphicsFormat(texture.graphicsFormat));
+        _plugin = Plugin.CreateSender(target, _width, _height, FormatUtil.FromGraphicsFormat(_format));
         if (_plugin == IntPtr.Zero) return;
 
         // Event kicker (heap block for interop communication)
@@ -44,12 +54,15 @@ sealed class Sender : System.IDisposable
             // The close event above will refer to the block from the render
             // thread, so we actually can't free the memory here. To avoid this
             // problem, EventKicker uses MemoryPool to delay the memory
-            // deallocation by the end of the frame.
+            // deallocation until the render thread has processed the event.
             _event.Dispose();
 
             _plugin = IntPtr.Zero;
         }
     }
+
+    public bool IsCompatible(Texture texture)
+      => texture.width == _width && texture.height == _height && texture.graphicsFormat == _format;
 
     #endregion
 

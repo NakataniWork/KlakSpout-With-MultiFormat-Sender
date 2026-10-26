@@ -1,4 +1,24 @@
-The Makefile in this directory uses Mingw-w64 to build the plugin. See the
-following repository for further instructions:
+Building the native plugin (KlakSpout.dll)
 
-https://github.com/keijiro/UnityDX12MingwTest
+Official build: MSVC
+
+  Run Plugin\build-msvc.bat from any command prompt on Windows. It locates
+  Visual Studio (2022 or later, "Desktop development with C++" workload) via
+  vswhere, builds KlakSpout.dll with /O2 and full debug information, and copies
+  KlakSpout.dll together with the matching KlakSpout.pdb into
+  Packages\jp.keijiro.klak.spout\Plugin.
+
+  Always commit the DLL and the PDB together: a PDB only matches the exact
+  binary it was linked with (GUID/age recorded in the DLL).
+
+  To produce a renamed copy without touching the package, pass the name:
+
+    Plugin\build-msvc.bat HoloURPKlakSpout
+
+  The result is left in Plugin\build-msvc\.
+
+Legacy build: Mingw-w64
+
+  The Makefile in this directory is the original Mingw-w64 build used up to
+  2.0.6. It cannot emit a PDB and is kept for reference only. See
+  https://github.com/keijiro/UnityDX12MingwTest for its setup.

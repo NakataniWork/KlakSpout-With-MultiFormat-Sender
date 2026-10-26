@@ -30,7 +30,7 @@ std::pair<char**, int> MarshalStringSet(const std::set<std::string>& source)
         array[i++] = str;
     }
 
-    return std::make_pair(array, source.size());
+    return std::make_pair(array, static_cast<int>(source.size()));
 }
 
 } // namespace KlakSpout

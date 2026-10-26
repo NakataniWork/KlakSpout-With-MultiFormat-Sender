@@ -27,3 +27,6 @@ Desktop.ini
 
 # Packaging artifacts
 /*.tgz
+
+# MSVC build output (build-msvc.bat)
+/Plugin/build-msvc/

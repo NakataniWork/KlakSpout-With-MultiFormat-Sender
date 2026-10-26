@@ -39,7 +39,7 @@ static class Plugin
     public static IntPtr GetRenderEventCallback()
       => IntPtr.Zero;
 
-    public static IntPtr CreateSender(string name, int width, int height)
+    public static IntPtr CreateSender(string name, int width, int height, Format format)
       => IntPtr.Zero;
 
     public static IntPtr CreateReceiver(string name)

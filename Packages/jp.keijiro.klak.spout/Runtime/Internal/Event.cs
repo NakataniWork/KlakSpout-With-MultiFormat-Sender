@@ -42,7 +42,7 @@ class EventKicker : IDisposable
       => _dataMem = GCHandle.Alloc(data, GCHandleType.Pinned);
 
     public void Dispose()
-      => MemoryPool.FreeOnEndOfFrame(_dataMem);
+      => MemoryPool.FreeDelayed(_dataMem);
 
     public void IssuePluginEvent(EventID eventID)
     {

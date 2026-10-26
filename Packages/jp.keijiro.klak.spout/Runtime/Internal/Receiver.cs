@@ -52,7 +52,7 @@ sealed class Receiver : System.IDisposable
             // The close event above will refer to the block from the render
             // thread, so we actually can't free the memory here. To avoid this
             // problem, EventKicker uses MemoryPool to delay the memory
-            // deallocation by the end of the frame.
+            // deallocation until the render thread has processed the event.
             _event.Dispose();
 
             _plugin = IntPtr.Zero;

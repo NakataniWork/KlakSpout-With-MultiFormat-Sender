@@ -27,8 +27,18 @@ public sealed partial class SpoutSender : MonoBehaviour
 
     RenderTexture _buffer;
 
+    // In the Render mode, _buffer is owned by the caller. Never destroy it.
+    bool _bufferIsExternal;
+
     void PrepareBuffer(int width, int height)
     {
+        if (_bufferIsExternal)
+        {
+            ReleaseSender();
+            _buffer = null;
+            _bufferIsExternal = false;
+        }
+
         // If the buffer exists but has wrong dimensions, destroy it first.
         if (_buffer != null &&
             (_buffer.width != width || _buffer.height != height))
@@ -45,6 +55,29 @@ public sealed partial class SpoutSender : MonoBehaviour
             _buffer.hideFlags = HideFlags.DontSave;
             _buffer.Create();
         }
+    }
+
+    // The sender keeps using the native pointer taken at creation, so it has
+    // to be recreated when the source texture is replaced. Releasing and
+    // recreating the same instance can't be detected; use a new instance instead.
+    bool PrepareExternalBuffer(RenderTexture source)
+    {
+        if (!_bufferIsExternal || source != _buffer)
+        {
+            PrepareBuffer(0, 0);
+            ReleaseSender();
+            _buffer = source;
+            _bufferIsExternal = true;
+        }
+
+        if (_buffer == null || !_buffer.IsCreated())
+        {
+            ReleaseSender();
+            return false;
+        }
+
+        if (_sender != null && !_sender.IsCompatible(_buffer)) ReleaseSender();
+        return true;
     }
 
     #endregion
@@ -126,9 +159,7 @@ public sealed partial class SpoutSender : MonoBehaviour
 
         if (_captureMethod == CaptureMethod.Render)
         {
-            if (_sourceTexture == null) return;
-            _buffer = _sourceTexture as RenderTexture;
-            if (_buffer == null) return;
+            if (!PrepareExternalBuffer(_sourceTexture as RenderTexture)) return;
         }
 
         // Sender lazy initialization

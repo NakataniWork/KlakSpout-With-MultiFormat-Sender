@@ -1,4 +1,6 @@
+using UnityEngine;
 using UnityEngine.LowLevel;
+using UnityEngine.Rendering;
 using System.Collections.Generic;
 using System.Linq;
 using System.Runtime.InteropServices;
@@ -13,18 +15,28 @@ static class MemoryPool
 {
     #region Public method
 
-    public static void FreeOnEndOfFrame(GCHandle gch)
-      => _toBeFreed.Push(gch);
+    public static void FreeDelayed(GCHandle gch)
+      => _toBeFreed.Enqueue((gch, AsyncGPUReadback.Request(Texture2D.whiteTexture)));
 
     #endregion
 
     #region Delayed destruction
 
-    static Stack<GCHandle> _toBeFreed = new Stack<GCHandle>();
+    // A readback request is processed after the plugin events issued before
+    // it, so its completion means the render thread has processed the close
+    // event.
+    static Queue<(GCHandle handle, AsyncGPUReadbackRequest fence)> _toBeFreed
+      = new Queue<(GCHandle, AsyncGPUReadbackRequest)>();
 
     static void OnEndOfFrame()
     {
-        while (_toBeFreed.Count > 0) _toBeFreed.Pop().Free();
+        while (_toBeFreed.Count > 0)
+        {
+            var fence = _toBeFreed.Peek().fence;
+            fence.Update();
+            if (!fence.done) break;
+            _toBeFreed.Dequeue().handle.Free();
+        }
     }
 
     #endregion
